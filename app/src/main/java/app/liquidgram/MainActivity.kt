@@ -145,9 +145,9 @@ private fun ChatsScreen(english: Boolean, onOpen: (String) -> Unit) {
     )
     Column(Modifier.fillMaxSize().background(Color(LocalLiquidTheme.current.background))) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (english) "Edit" else "Изм.", color = IosBlue, fontSize = 16.sp, modifier = Modifier.clickable { })
+            Text(if (english) "Edit" else "Изм.", color = Color(LocalLiquidTheme.current.accent), fontSize = 16.sp, modifier = Modifier.clickable { })
             Spacer(Modifier.weight(1f))
-            Text(if (english) "Chats" else "Чаты", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text(if (english) "Chats" else "Чаты", color = Color(LocalLiquidTheme.current.primaryText), fontSize = 21.sp, fontWeight = FontWeight.Bold)
             Text(" ★", color = IosBlue, fontSize = 17.sp)
             Spacer(Modifier.weight(1f))
             Icon(Icons.Rounded.AddCircleOutline, null, tint = IosBlue, modifier = Modifier.size(24.dp).clickable { })
@@ -167,7 +167,7 @@ private fun ChatsScreen(english: Boolean, onOpen: (String) -> Unit) {
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(if (english) "All" else "Все", if (english) "Groups" else "Группы", "WORK ❷", "Bots").forEachIndexed { index, label ->
-                Box(Modifier.clip(CircleShape).background(if (index == 0) Color(0xFFE9E9ED) else Color(0xFFF0F0F3)).padding(horizontal = 17.dp, vertical = 8.dp)) {
+                Box(Modifier.clip(CircleShape).background(if (index == 0) Color(LocalLiquidTheme.current.surface) else Color(LocalLiquidTheme.current.surface)).padding(horizontal = 17.dp, vertical = 8.dp)) {
                     Text(label, color = if (index == 2) IosBlue else Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -185,7 +185,7 @@ private fun ChatsScreen(english: Boolean, onOpen: (String) -> Unit) {
                         }
                         Spacer(Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(item.preview, color = Secondary, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                            Text(item.preview, color = Color(LocalLiquidTheme.current.secondaryText), fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f))
                             if (item.status.isNotEmpty()) Text(item.status, color = IosBlue, fontSize = 12.sp)
                         }
                     }
@@ -266,7 +266,7 @@ private fun MessageBubble(text: String, outgoing: Boolean, time: String) {
 
 @Composable
 private fun CircleAction(symbol: String) {
-    Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFFDFBF2)).border(1.dp, Color(0x55FFFFFF), CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(42.dp).clip(CircleShape).background(Color(LocalLiquidTheme.current.surface)).border(1.dp, Color(0x55FFFFFF), CircleShape), contentAlignment = Alignment.Center) {
         Text(symbol, color = Color(LocalLiquidTheme.current.accent), fontSize = 21.sp)
     }
 }
