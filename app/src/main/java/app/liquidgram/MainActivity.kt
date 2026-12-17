@@ -145,6 +145,14 @@ private fun ChatsScreen(english: Boolean, onOpen: (String) -> Unit) {
         ChatItem("Roberto", "Передавай привет Эмме.", "13:21", "R", Color(0xFF8A75C7), false, "1"),
         ChatItem("Penelope", "Стикер", "12:09", "P", Color(0xFFD58C9F), false)
     )
+    var selectedFilter by remember { mutableIntStateOf(0) }
+    val filters = listOf(if (english) "All" else "Все", if (english) "Groups" else "Группы", "WORK ❷", "Bots")
+    val visibleChats = when (selectedFilter) {
+        1 -> chats.filter { it.name == "Formula Paddock" }
+        2 -> chats.filter { it.name == "Emma Torreaux" || it.name == "Roberto" }
+        3 -> chats.filter { it.name == "Penelope" }
+        else -> chats
+    }
     Column(Modifier.fillMaxSize().background(Color(LocalLiquidTheme.current.background))) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(if (english) "Edit" else "Изм.", color = Color(LocalLiquidTheme.current.accent), fontSize = 16.sp, modifier = Modifier.clickable { })
@@ -168,14 +176,24 @@ private fun ChatsScreen(english: Boolean, onOpen: (String) -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(if (english) "All" else "Все", if (english) "Groups" else "Группы", "WORK ❷", "Bots").forEachIndexed { index, label ->
-                Box(Modifier.clip(CircleShape).background(if (index == 0) Color(LocalLiquidTheme.current.surface) else Color(LocalLiquidTheme.current.surface)).padding(horizontal = 17.dp, vertical = 8.dp)) {
-                    Text(label, color = if (index == 2) Color(LocalLiquidTheme.current.accent) else Color(LocalLiquidTheme.current.primaryText), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            filters.forEachIndexed { index, label ->
+                Box(
+                    Modifier.clip(CircleShape)
+                        .background(if (selectedFilter == index) Color(LocalLiquidTheme.current.accent).copy(alpha = 0.14f) else Color(LocalLiquidTheme.current.surface))
+                        .clickable { selectedFilter = index }
+                        .padding(horizontal = 17.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        label,
+                        color = if (selectedFilter == index) Color(LocalLiquidTheme.current.accent) else Color(LocalLiquidTheme.current.primaryText),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
         LazyColumn(Modifier.weight(1f)) {
-            items(chats) { item ->
+            items(visibleChats) { item ->
                 Row(Modifier.fillMaxWidth().clickable { onOpen(item.name) }.padding(horizontal = 15.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(56.dp).clip(CircleShape).background(item.color), contentAlignment = Alignment.Center) {
                         Text(item.initial, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
