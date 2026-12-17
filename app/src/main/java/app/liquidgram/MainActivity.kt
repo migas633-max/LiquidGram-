@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,12 +85,13 @@ private fun LiquidGramApp() {
                     GlassPill("DEMO")
                 }
                 Spacer(Modifier.height(22.dp))
-                when (selected.intValue) {
-                    1 -> ProfileScreen()
-                    2 -> SettingsScreen()
-                    else -> ChatsScreen()
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    when (selected.intValue) {
+                        1 -> ProfileScreen()
+                        2 -> SettingsScreen()
+                        else -> ChatsScreen()
+                    }
                 }
-                Spacer(Modifier.weight(1f))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -102,10 +104,10 @@ private fun LiquidGramApp() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     listOf(Icons.Rounded.ChatBubble, Icons.Rounded.Person, Icons.Rounded.Settings).forEachIndexed { index, icon ->
-                        androidx.compose.foundation.clickable
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
+                                .clickable { selected.intValue = index }
                                 .background(if (selected.intValue == index) Color(0x338DBBFF) else Color.Transparent)
                                 .padding(horizontal = 18.dp, vertical = 8.dp)
                                 .then(Modifier),
@@ -140,7 +142,10 @@ private fun ChatsScreen() {
         "Избранное" to "Заметки и сохранённые сообщения",
         "LiquidGram Team" to "Здесь появятся обновления проекта"
     )
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         item { GlassPill("ЛОКАЛЬНЫЙ МАКЕТ • НЕ ПОДКЛЮЧЁН К TELEGRAM") }
         items(chats) { (name, preview) ->
             Row(
