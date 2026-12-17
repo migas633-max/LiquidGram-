@@ -1,6 +1,7 @@
 package app.liquidgram
 
 import android.os.Bundle
+import org.json.JSONArray
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -43,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,11 +63,24 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun LiquidGramApp() {
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("liquidgram_local", android.content.Context.MODE_PRIVATE) }
     val selected = remember { mutableIntStateOf(0) }
-    val english = remember { mutableStateOf(false) }
+    val english = remember { mutableStateOf(preferences.getBoolean("english", false)) }
     val activeChat = remember { mutableStateOf<String?>(null) }
     val draft = remember { mutableStateOf("") }
-    val conversations = remember { mutableStateMapOf<String, SnapshotStateList<String>>() }
+    val conversations = remember {
+        mutableStateMapOf<String, SnapshotStateList<String>>().apply {
+            preferences.all.filterKeys { it.startsWith("chat:") }.forEach { (key, value) ->
+                val chatName = key.removePrefix("chat:")
+                val saved = runCatching {
+                    val json = JSONArray(value as? String ?: "[]")
+                    MutableList(json.length()) { index -> json.optString(index) }
+                }.getOrDefault(emptyList())
+                put(chatName, mutableStateListOf<String>().apply { addAll(saved) })
+            }
+        }
+    }
     val title = when {
         activeChat.value != null -> activeChat.value!!
         selected.intValue == 1 -> if (english.value) "Profile" else "Профиль"
@@ -108,7 +123,11 @@ private fun LiquidGramApp() {
                             onSend = {
                                 val chat = activeChat.value
                                 if (chat != null && draft.value.isNotBlank()) {
-                                    conversations[chat]?.add(draft.value.trim())
+                                    val updated = conversations[chat] ?: mutableStateListOf<String>().also { conversations[chat] = it }
+                                    updated.add(draft.value.trim())
+                                    val json = JSONArray()
+                                    updated.forEach { json.put(it) }
+                                    preferences.edit().putString("chat:$chat", json.toString()).apply()
                                     draft.value = ""
                                 }
                             },
@@ -117,11 +136,18 @@ private fun LiquidGramApp() {
                         selected.intValue == 1 -> ProfileScreen(english.value)
                         selected.intValue == 2 -> SettingsScreen(
                             english = english.value,
-                            onLanguageToggle = { english.value = !english.value }
+                            onLanguageToggle = {
+                                english.value = !english.value
+                                preferences.edit().putBoolean("english", english.value).apply()
+                            }
                         )
                         else -> ChatsScreen(english.value) { name ->
                             conversations.getOrPut(name) {
-                                mutableStateListOf(if (english.value) "Welcome to this demo chat." else "Привет! Это тестовый диалог LiquidGram.")
+                                mutableStateListOf(if (english.value) "Welcome to this demo chat." else "Привет! Это тестовый диалог LiquidGram.").also { messages ->
+                                    val json = JSONArray()
+                                    messages.forEach { json.put(it) }
+                                    preferences.edit().putString("chat:$name", json.toString()).apply()
+                                }
                             }
                             activeChat.value = name
                         }
@@ -293,8 +319,8 @@ private fun SettingsScreen(english: Boolean, onLanguageToggle: () -> Unit) {
             }
         }
         Text(
-            if (english) "Messages are stored only in this demo session. Telegram login and cloud sync are not implemented yet."
-            else "Сообщения хранятся только в демонстрационном сеансе. Вход в Telegram и облачная синхронизация пока не реализованы.",
+            if (english) "Demo messages and language preference are saved on this device. Telegram login and cloud sync are not implemented yet."
+            else "Тестовые сообщения и язык сохраняются на этом устройстве. Вход в Telegram и облачная синхронизация пока не реализованы.",
             color = Muted, fontSize = 12.sp
         )
     }
