@@ -58,7 +58,16 @@ private fun LiquidGramApp() {
     var themeRefresh by remember { mutableIntStateOf(0) }
     val activeTheme = remember(themeRefresh) {
         val id = prefs.getString("theme_id", "ios-light") ?: "ios-light"
-        LiquidTheme.ALL.firstOrNull { it.id == id } ?: LiquidTheme.IOS_LIGHT
+        val preset = LiquidTheme.ALL.firstOrNull { it.id == id }
+        if (preset != null) preset else runCatching {
+            val values = (prefs.getString("imported_theme", "") ?: "").split(",").map { it.trim().toLong() }
+            if (values.size != 7) LiquidTheme.IOS_LIGHT else LiquidTheme(
+                id,
+                prefs.getString("imported_theme_name", "Imported theme") ?: "Imported theme",
+                values[0], values[1], values[2], values[3], values[4], values[5], values[6],
+                LiquidTheme.IOS_LIGHT.profileBackgroundStart, LiquidTheme.IOS_LIGHT.profileBackgroundEnd
+            )
+        }.getOrDefault(LiquidTheme.IOS_LIGHT)
     }
     var draft by remember { mutableStateOf("") }
     val conversations = remember {
