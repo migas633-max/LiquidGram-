@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ private val Ink = Color(0xFF17191D)
 private val Secondary = Color(0xFF8A8D94)
 private val IosBlue = Color(0xFF1689F8)
 private val Purple = Color(0xFF8D42D5)
+private val LocalLiquidTheme = staticCompositionLocalOf { LiquidTheme.IOS_LIGHT }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,6 +55,11 @@ private fun LiquidGramApp() {
     var english by remember { mutableStateOf(prefs.getBoolean("english", false)) }
     var activeChat by remember { mutableStateOf<String?>(null) }
     var showThemeSettings by remember { mutableStateOf(false) }
+    var themeRefresh by remember { mutableIntStateOf(0) }
+    val activeTheme = remember(themeRefresh) {
+        val id = prefs.getString("theme_id", "ios-light") ?: "ios-light"
+        LiquidTheme.ALL.firstOrNull { it.id == id } ?: LiquidTheme.IOS_LIGHT
+    }
     var draft by remember { mutableStateOf("") }
     val conversations = remember {
         mutableStateMapOf<String, SnapshotStateList<String>>().apply {
@@ -74,7 +81,7 @@ private fun LiquidGramApp() {
         Surface(Modifier.fillMaxSize(), color = Color(0xFFF7F7F9)) {
             Column(Modifier.fillMaxSize()) {
                 when {
-                    showThemeSettings -> ThemeSettingsScreen(english) { showThemeSettings = false }
+                    showThemeSettings -> ThemeSettingsScreen(english) { showThemeSettings = false; themeRefresh++ }
                     activeChat != null -> ChatScreen(
                         name = activeChat!!,
                         messages = conversations[activeChat!!] ?: emptyList(),
@@ -107,6 +114,7 @@ private fun LiquidGramApp() {
                 if (activeChat == null) BottomBar(tab, english) { tab = it }
             }
         }
+      }
     }
 }
 
@@ -125,7 +133,7 @@ private fun ChatsScreen(english: Boolean, onOpen: (String) -> Unit) {
         ChatItem("Roberto", "Передавай привет Эмме.", "13:21", "R", Color(0xFF8A75C7), false, "1"),
         ChatItem("Penelope", "Стикер", "12:09", "P", Color(0xFFD58C9F), false)
     )
-    Column(Modifier.fillMaxSize().background(Color(0xFFF8F8FA))) {
+    Column(Modifier.fillMaxSize().background(Color(LocalLiquidTheme.current.background))) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(if (english) "Edit" else "Изм.", color = IosBlue, fontSize = 16.sp, modifier = Modifier.clickable { })
             Spacer(Modifier.weight(1f))
@@ -305,12 +313,12 @@ private fun ProfileField(label: String, value: String, divider: Boolean = true) 
 
 @Composable
 private fun SettingsScreen(english: Boolean, onAppearance: () -> Unit, onLanguage: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Color(0xFFF7F7F9)).padding(18.dp)) {
-        Text(if (english) "Settings" else "Настройки", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxSize().background(Color(LocalLiquidTheme.current.background)).padding(18.dp)) {
+        Text(if (english) "Settings" else "Настройки", color = Color(LocalLiquidTheme.current.primaryText), fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
         listOf(if (english) "Appearance" else "Оформление", if (english) "Language: English" else "Язык: Русский", if (english) "Notifications" else "Уведомления", if (english) "Data and storage" else "Данные и память", if (english) "About LiquidGram" else "О LiquidGram").forEachIndexed { index, label ->
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).clickable { if (index == 0) onAppearance() else if (index == 1) onLanguage() }, verticalAlignment = Alignment.CenterVertically) {
-                Text(label, color = Ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Text(label, color = Color(LocalLiquidTheme.current.primaryText), fontSize = 16.sp, modifier = Modifier.weight(1f))
                 Text("›", color = Secondary, fontSize = 23.sp)
             }
             Box(Modifier.fillMaxWidth().height(0.7.dp).background(Color(0xFFE3E3E7)))
