@@ -79,7 +79,9 @@ fun ThemeSettingsScreen(
                 ThemeRow(theme, selectedId == theme.id) {
                     selectedId = theme.id
                     preview = null
-                    prefs.edit().putString("theme_id", theme.id).remove("imported_theme").apply()
+                    val edit = prefs.edit().putString("theme_id", theme.id)
+                    if (theme.id != importedTheme?.id) edit.remove("imported_theme").remove("imported_theme_name")
+                    edit.apply()
                     message = if (english) "${theme.name} applied." else "Тема «${theme.name}» применена."
                 }
             }
