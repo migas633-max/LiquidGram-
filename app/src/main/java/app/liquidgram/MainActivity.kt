@@ -52,6 +52,7 @@ private fun LiquidGramApp() {
     var tab by remember { mutableIntStateOf(0) }
     var english by remember { mutableStateOf(prefs.getBoolean("english", false)) }
     var activeChat by remember { mutableStateOf<String?>(null) }
+    var showThemeSettings by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
     val conversations = remember {
         mutableStateMapOf<String, SnapshotStateList<String>>().apply {
@@ -73,6 +74,7 @@ private fun LiquidGramApp() {
         Surface(Modifier.fillMaxSize(), color = Color(0xFFF7F7F9)) {
             Column(Modifier.fillMaxSize()) {
                 when {
+                    showThemeSettings -> ThemeSettingsScreen(english) { showThemeSettings = false }
                     activeChat != null -> ChatScreen(
                         name = activeChat!!,
                         messages = conversations[activeChat!!] ?: emptyList(),
@@ -90,7 +92,7 @@ private fun LiquidGramApp() {
                         english = english
                     )
                     tab == 1 -> ProfileScreen(english)
-                    tab == 2 -> SettingsScreen(english) {
+                    tab == 2 -> SettingsScreen(english, onAppearance = { showThemeSettings = true }) {
                         english = !english
                         prefs.edit().putBoolean("english", english).apply()
                     }
@@ -302,12 +304,12 @@ private fun ProfileField(label: String, value: String, divider: Boolean = true) 
 }
 
 @Composable
-private fun SettingsScreen(english: Boolean, onLanguage: () -> Unit) {
+private fun SettingsScreen(english: Boolean, onAppearance: () -> Unit, onLanguage: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFFF7F7F9)).padding(18.dp)) {
         Text(if (english) "Settings" else "Настройки", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
         listOf(if (english) "Appearance" else "Оформление", if (english) "Language: English" else "Язык: Русский", if (english) "Notifications" else "Уведомления", if (english) "Data and storage" else "Данные и память", if (english) "About LiquidGram" else "О LiquidGram").forEachIndexed { index, label ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).clickable { if (index == 1) onLanguage() }, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).clickable { if (index == 0) onAppearance() else if (index == 1) onLanguage() }, verticalAlignment = Alignment.CenterVertically) {
                 Text(label, color = Ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
                 Text("›", color = Secondary, fontSize = 23.sp)
             }
