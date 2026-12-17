@@ -27,6 +27,17 @@ fun ThemeSettingsScreen(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("liquidgram_local", android.content.Context.MODE_PRIVATE) }
     var selectedId by remember { mutableStateOf(prefs.getString("theme_id", "ios-light") ?: "ios-light") }
+    val importedTheme = remember {
+        runCatching {
+            val values = (prefs.getString("imported_theme", "") ?: "").split(",").map { it.trim().toLong() }
+            if (values.size != 7) null else LiquidTheme(
+                selectedId,
+                prefs.getString("imported_theme_name", "Imported theme") ?: "Imported theme",
+                values[0], values[1], values[2], values[3], values[4], values[5], values[6],
+                LiquidTheme.IOS_LIGHT.profileBackgroundStart, LiquidTheme.IOS_LIGHT.profileBackgroundEnd
+            )
+        }.getOrNull()
+    }
     var preview by remember { mutableStateOf<LiquidTheme?>(null) }
     var message by remember { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -52,7 +63,7 @@ fun ThemeSettingsScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFF7F7F9)).padding(18.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(importedTheme?.background ?: LiquidTheme.IOS_LIGHT.background)).padding(18.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(if (english) "‹ Back" else "‹ Назад", color = Color(0xFF1689F8), modifier = Modifier.clickable { onBack() })
             Text(if (english) "Themes" else "Темы", fontSize = 21.sp, color = Color(0xFF17191D))
@@ -61,7 +72,7 @@ fun ThemeSettingsScreen(
         Spacer(Modifier.height(20.dp))
         Text(if (english) "Choose appearance" else "Выбери оформление", color = Color(0xFF777980), fontSize = 13.sp)
         Spacer(Modifier.height(10.dp))
-        val themes = LiquidTheme.ALL
+        val themes = LiquidTheme.ALL + listOfNotNull(importedTheme)
         LazyColumn(Modifier.weight(1f)) {
             items(themes.size) { index ->
                 val theme = themes[index]
