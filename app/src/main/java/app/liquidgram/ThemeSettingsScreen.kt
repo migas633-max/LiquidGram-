@@ -29,9 +29,12 @@ fun ThemeSettingsScreen(
     var selectedId by remember { mutableStateOf(prefs.getString("theme_id", "ios-light") ?: "ios-light") }
     val importedTheme = remember {
         runCatching {
+            val importedId = prefs.getString("imported_theme_id", null)
+            require(!importedId.isNullOrBlank()) { "No imported theme" }
             val values = (prefs.getString("imported_theme", "") ?: "").split(",").map { it.trim().toLong() }
-            if (values.size != 7) null else LiquidTheme(
-                selectedId,
+            require(values.size == 7) { "Invalid imported theme palette" }
+            LiquidTheme(
+                importedId,
                 prefs.getString("imported_theme_name", "Imported theme") ?: "Imported theme",
                 values[0], values[1], values[2], values[3], values[4], values[5], values[6],
                 LiquidTheme.IOS_LIGHT.profileBackgroundStart, LiquidTheme.IOS_LIGHT.profileBackgroundEnd
@@ -79,9 +82,7 @@ fun ThemeSettingsScreen(
                 ThemeRow(theme, selectedId == theme.id) {
                     selectedId = theme.id
                     preview = null
-                    val edit = prefs.edit().putString("theme_id", theme.id)
-                    if (theme.id != importedTheme?.id) edit.remove("imported_theme").remove("imported_theme_name")
-                    edit.apply()
+                    prefs.edit().putString("theme_id", theme.id).apply()
                     message = if (english) "${theme.name} applied." else "Тема «${theme.name}» применена."
                 }
             }
@@ -95,10 +96,12 @@ fun ThemeSettingsScreen(
             ThemePreview(theme)
             Button(onClick = {
                 selectedId = theme.id
-                prefs.edit().putString("theme_id", theme.id).putString("imported_theme", listOf(
-                    theme.background, theme.surface, theme.primaryText, theme.secondaryText,
-                    theme.accent, theme.incomingBubble, theme.outgoingBubble
-                ).joinToString(",")).putString("imported_theme_name", theme.name).apply()
+                prefs.edit().putString("theme_id", theme.id).putString("imported_theme_id", theme.id)
+                    .putString("imported_theme", listOf(
+                        theme.background, theme.surface, theme.primaryText, theme.secondaryText,
+                        theme.accent, theme.incomingBubble, theme.outgoingBubble
+                    ).joinToString(","))
+                    .putString("imported_theme_name", theme.name).apply()
                 preview = null
                 message = if (english) "Imported theme applied." else "Импортированная тема применена."
             }, modifier = Modifier.fillMaxWidth()) {
