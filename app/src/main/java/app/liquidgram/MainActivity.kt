@@ -181,7 +181,7 @@ private fun ChatsScreen(english: Boolean, onOpen: (String) -> Unit) {
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            Text(item.time, color = Secondary, fontSize = 11.sp)
+                            Text(item.time, color = Color(LocalLiquidTheme.current.secondaryText), fontSize = 11.sp)
                         }
                         Spacer(Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -200,22 +200,22 @@ private data class ChatItem(val name: String, val preview: String, val time: Str
 
 @Composable
 private fun ChatScreen(name: String, messages: List<String>, draft: String, onDraft: (String) -> Unit, onBack: () -> Unit, onSend: () -> Unit, english: Boolean) {
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF4E5C8), Color(0xFFF8EFD9), Color(0xFFE9D9B9))))) {
-        Row(Modifier.fillMaxWidth().background(Color(0xDDF5E8D0)).padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().background(Color(LocalLiquidTheme.current.background))) {
+        Row(Modifier.fillMaxWidth().background(Color(LocalLiquidTheme.current.surface)).padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", color = IosBlue, fontSize = 34.sp, modifier = Modifier.clickable { onBack() })
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(name, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(name, color = Color(LocalLiquidTheme.current.primaryText), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(if (english) "420 members, 256 online" else "420 участников, 256 в сети", color = Secondary, fontSize = 11.sp)
             }
             Text("🍿", fontSize = 22.sp)
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 10.dp).clip(CircleShape).background(Color(0xDDFBF7EA)).padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 10.dp).clip(CircleShape).background(Color(LocalLiquidTheme.current.surface)).padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(3.dp).height(30.dp).background(IosBlue))
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (english) "Pinned Message" else "Закреплённое сообщение", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                Text(if (english) "No spoilers for 48 hours." else "Без спойлеров 48 часов.", color = Secondary, fontSize = 12.sp)
+                Text(if (english) "Pinned Message" else "Закреплённое сообщение", color = Color(LocalLiquidTheme.current.primaryText), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Text(if (english) "No spoilers for 48 hours." else "Без спойлеров 48 часов.", color = Color(LocalLiquidTheme.current.secondaryText), fontSize = 12.sp)
             }
             Text("×", color = Secondary, fontSize = 21.sp)
         }
@@ -224,7 +224,7 @@ private fun ChatScreen(name: String, messages: List<String>, draft: String, onDr
                 MessageBubble("Odysseus survived all that just to get a 3.5 on Letterboxd", false, "9:41")
                 MessageBubble("that third act was INSANE bro really did that", true, "9:41")
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Column(Modifier.fillMaxWidth(0.82f).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFDFBF5)).padding(10.dp)) {
+                    Column(Modifier.fillMaxWidth(0.82f).clip(RoundedCornerShape(18.dp)).background(Color(LocalLiquidTheme.current.surface)).padding(10.dp)) {
                         Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(Color(0xFF24262A), Color(0xFF777777)))), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("▶", color = Color.White, fontSize = 42.sp)
@@ -241,7 +241,7 @@ private fun ChatScreen(name: String, messages: List<String>, draft: String, onDr
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             CircleAction("⌁")
             Spacer(Modifier.width(8.dp))
-            Row(Modifier.weight(1f).clip(CircleShape).background(Color(0xFFFDFBF2)).border(1.dp, Color(0x55FFFFFF), CircleShape).padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).clip(CircleShape).background(Color(LocalLiquidTheme.current.surface)).border(1.dp, Color(LocalLiquidTheme.current.secondaryText).copy(alpha = 0.25f), CircleShape).padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     if (draft.isEmpty()) Text(if (english) "Message" else "Сообщение", color = Secondary, fontSize = 15.sp)
                     BasicTextField(draft, onDraft, textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = 15.sp))
@@ -257,9 +257,9 @@ private fun ChatScreen(name: String, messages: List<String>, draft: String, onDr
 @Composable
 private fun MessageBubble(text: String, outgoing: Boolean, time: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (outgoing) Arrangement.End else Arrangement.Start) {
-        Column(Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(18.dp)).background(if (outgoing) Color(0xFFE5F4D5) else Color(0xFFFDFBF5)).padding(horizontal = 13.dp, vertical = 9.dp)) {
-            Text(text, color = Ink, fontSize = 14.sp)
-            Text(time, color = Secondary, fontSize = 9.sp, modifier = Modifier.align(Alignment.End))
+        Column(Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(18.dp)).background(if (outgoing) Color(LocalLiquidTheme.current.outgoingBubble) else Color(LocalLiquidTheme.current.incomingBubble)).padding(horizontal = 13.dp, vertical = 9.dp)) {
+            Text(text, color = Color(LocalLiquidTheme.current.primaryText), fontSize = 14.sp)
+            Text(time, color = Color(LocalLiquidTheme.current.secondaryText), fontSize = 9.sp, modifier = Modifier.align(Alignment.End))
         }
     }
 }
@@ -267,13 +267,13 @@ private fun MessageBubble(text: String, outgoing: Boolean, time: String) {
 @Composable
 private fun CircleAction(symbol: String) {
     Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFFDFBF2)).border(1.dp, Color(0x55FFFFFF), CircleShape), contentAlignment = Alignment.Center) {
-        Text(symbol, color = Ink, fontSize = 21.sp)
+        Text(symbol, color = Color(LocalLiquidTheme.current.accent), fontSize = 21.sp)
     }
 }
 
 @Composable
 private fun ProfileScreen(english: Boolean) {
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF9A4BB0), Color(0xFF71409D), Color(0xFF58327E)))).padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(LocalLiquidTheme.current.profileBackgroundStart), Color(LocalLiquidTheme.current.profileBackgroundEnd)))).padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", color = Color.White, fontSize = 34.sp)
             Spacer(Modifier.weight(1f))
@@ -291,7 +291,7 @@ private fun ProfileScreen(english: Boolean) {
                 Text("♫  LiquidGram • Music status", color = Color.White, fontSize = 13.sp)
             }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(Color(0x553B1E62)).border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(25.dp)).padding(horizontal = 17.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(Color(LocalLiquidTheme.current.surface).copy(alpha = 0.72f)).border(1.dp, Color(LocalLiquidTheme.current.secondaryText).copy(alpha = 0.25f), RoundedCornerShape(25.dp)).padding(horizontal = 17.dp)) {
             ProfileField(if (english) "mobile" else "мобильный", "+00 000 000 0000")
             ProfileField(if (english) "username" else "имя пользователя", "@liquidgram")
             ProfileField(if (english) "bio" else "о себе", if (english) "Living in the moment" else "Живу моментом")
@@ -313,9 +313,9 @@ private fun ProfileScreen(english: Boolean) {
 private fun ProfileField(label: String, value: String, divider: Boolean = true) {
     Column {
         Column(Modifier.fillMaxWidth().padding(vertical = 13.dp)) {
-            Text(label, color = Color(0xFFDCC8EA), fontSize = 12.sp)
+            Text(label, color = Color(LocalLiquidTheme.current.secondaryText), fontSize = 12.sp)
             Spacer(Modifier.height(4.dp))
-            Text(value, color = Color.White, fontSize = 17.sp)
+            Text(value, color = Color(LocalLiquidTheme.current.primaryText), fontSize = 17.sp)
         }
         if (divider) Box(Modifier.fillMaxWidth().height(0.7.dp).background(Color(0x33FFFFFF)))
     }
@@ -340,14 +340,14 @@ private fun SettingsScreen(english: Boolean, onAppearance: () -> Unit, onLanguag
 
 @Composable
 private fun BottomBar(selected: Int, english: Boolean, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xF5F8F8FA)).border(0.5.dp, Color(0xFFE4E4E8)).padding(top = 10.dp, bottom = 17.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+    Row(Modifier.fillMaxWidth().background(Color(LocalLiquidTheme.current.surface)).border(0.5.dp, Color(LocalLiquidTheme.current.secondaryText).copy(alpha = 0.25f)).padding(top = 10.dp, bottom = 17.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
         val labels = if (english) listOf("Chats", "Contacts", "Settings") else listOf("Чаты", "Контакты", "Настройки")
         val icons = listOf(Icons.Rounded.ChatBubble, Icons.Rounded.Person, Icons.Rounded.Settings)
         labels.forEachIndexed { index, label ->
             Column(Modifier.clickable { onSelect(index) }.padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(icons[index], null, tint = if (selected == index) IosBlue else Secondary, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.height(3.dp))
-                Text(label, color = if (selected == index) IosBlue else Secondary, fontSize = 10.sp)
+                Text(label, color = if (selected == index) Color(LocalLiquidTheme.current.accent) else Color(LocalLiquidTheme.current.secondaryText), fontSize = 10.sp)
             }
         }
     }
