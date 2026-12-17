@@ -34,6 +34,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -63,7 +65,7 @@ private fun LiquidGramApp() {
     val english = remember { mutableStateOf(false) }
     val activeChat = remember { mutableStateOf<String?>(null) }
     val draft = remember { mutableStateOf("") }
-    val messages = remember { mutableStateListOf("Привет! Это тестовый диалог LiquidGram.") }
+    val conversations = remember { mutableStateMapOf<String, SnapshotStateList<String>>() }
     val title = when {
         activeChat.value != null -> activeChat.value!!
         selected.intValue == 1 -> if (english.value) "Profile" else "Профиль"
@@ -100,12 +102,13 @@ private fun LiquidGramApp() {
                     when {
                         activeChat.value != null -> ChatDetail(
                             chatName = activeChat.value!!,
-                            messages = messages,
+                            messages = conversations[activeChat.value] ?: emptyList(),
                             draft = draft.value,
                             onDraftChange = { draft.value = it },
                             onSend = {
-                                if (draft.value.isNotBlank()) {
-                                    messages.add(draft.value.trim())
+                                val chat = activeChat.value
+                                if (chat != null && draft.value.isNotBlank()) {
+                                    conversations[chat]?.add(draft.value.trim())
                                     draft.value = ""
                                 }
                             },
@@ -116,7 +119,12 @@ private fun LiquidGramApp() {
                             english = english.value,
                             onLanguageToggle = { english.value = !english.value }
                         )
-                        else -> ChatsScreen(english.value) { activeChat.value = it }
+                        else -> ChatsScreen(english.value) { name ->
+                            conversations.getOrPut(name) {
+                                mutableStateListOf(if (english.value) "Welcome to this demo chat." else "Привет! Это тестовый диалог LiquidGram.")
+                            }
+                            activeChat.value = name
+                        }
                     }
                 }
                 if (activeChat.value == null) {
