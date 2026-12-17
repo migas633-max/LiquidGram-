@@ -27,7 +27,7 @@ fun ThemeSettingsScreen(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("liquidgram_local", android.content.Context.MODE_PRIVATE) }
     var selectedId by remember { mutableStateOf(prefs.getString("theme_id", "ios-light") ?: "ios-light") }
-    val importedTheme = remember {
+    val importedTheme = remember(selectedId) {
         runCatching {
             val importedId = prefs.getString("imported_theme_id", null)
             require(!importedId.isNullOrBlank()) { "No imported theme" }
