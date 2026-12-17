@@ -78,7 +78,8 @@ private fun LiquidGramApp() {
     }
 
     MaterialTheme {
-        Surface(Modifier.fillMaxSize(), color = Color(0xFFF7F7F9)) {
+      CompositionLocalProvider(LocalLiquidTheme provides activeTheme) {
+        Surface(Modifier.fillMaxSize(), color = Color(activeTheme.background)) {
             Column(Modifier.fillMaxSize()) {
                 when {
                     showThemeSettings -> ThemeSettingsScreen(english) { showThemeSettings = false; themeRefresh++ }
